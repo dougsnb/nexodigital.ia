@@ -1,0 +1,7 @@
+{
+  "name": "Criando Sites & Saas em Minutos",
+  "description": "Ferramenta completa para arquitetura de projetos web e busca ativa de leads qualificados com Google Serper e Gemini AI.",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}
