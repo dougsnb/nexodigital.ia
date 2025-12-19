@@ -1,5 +1,5 @@
 
-export type AppMode = 'HOME' | 'SITE' | 'SAAS' | 'RESULT' | 'LEADS';
+export type AppMode = 'HOME' | 'SITE' | 'SAAS' | 'RESULT' | 'LEADS' | 'PROJECTS';
 
 export interface StepDefinition {
   id: string;

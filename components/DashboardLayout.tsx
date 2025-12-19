@@ -1,5 +1,5 @@
 
-import React from 'react';
+import React, { useState } from 'react';
 import { AppMode, PlanTier } from '../types';
 
 interface DashboardLayoutProps {
@@ -19,6 +19,7 @@ const OWNER_ID = 'douglas.braga080@gmail.com';
 const DashboardLayout: React.FC<DashboardLayoutProps> = ({ 
   children, currentMode, onNavigate, userId, currentPlan, onLogout, onOpenPricing, onLoginRequest
 }) => {
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const isOwner = userId === OWNER_ID;
 
   const handleNavClick = (mode: AppMode) => {
@@ -26,6 +27,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       onLoginRequest();
     } else {
       onNavigate(mode);
+      setIsMobileMenuOpen(false); // Fecha o menu ao navegar no mobile
     }
   };
 
@@ -51,8 +53,20 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
 
   return (
     <div className="flex h-screen bg-[#030014] text-white overflow-hidden font-sans">
+      
+      {/* Mobile Menu Overlay */}
+      {isMobileMenuOpen && (
+        <div 
+          className="fixed inset-0 bg-black/80 z-30 md:hidden backdrop-blur-sm"
+          onClick={() => setIsMobileMenuOpen(false)}
+        />
+      )}
+
       {/* Sidebar */}
-      <aside className="w-64 flex-shrink-0 border-r border-white/5 bg-[#0a0a0f] flex flex-col relative z-20">
+      <aside className={`
+        fixed md:relative z-40 top-0 left-0 h-full w-64 flex-shrink-0 border-r border-white/5 bg-[#0a0a0f] flex flex-col transition-transform duration-300 ease-in-out
+        ${isMobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'}
+      `}>
         <div className="p-6 flex items-center gap-3">
            <div className="w-8 h-8 rounded bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
               <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
@@ -63,7 +77,7 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
            </div>
         </div>
 
-        <nav className="flex-1 px-4 space-y-2 mt-4">
+        <nav className="flex-1 px-4 space-y-2 mt-4 overflow-y-auto custom-scrollbar">
           <NavItem mode="HOME" label="Visão Geral" icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" /></svg>} />
           
           <div className="pt-4 pb-2 px-2">
@@ -73,6 +87,13 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
           <NavItem mode="SITE" label="Construtor de Sites" icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" /></svg>} />
           <NavItem mode="SAAS" label="SaaS Architect" icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" /></svg>} />
           
+           <div className="pt-4 pb-2 px-2">
+            <p className="text-[10px] text-gray-600 uppercase font-bold tracking-widest">Arquivos</p>
+          </div>
+
+          {/* NOVO ITEM DE MENU */}
+          <NavItem mode="PROJECTS" label="Meus Projetos" icon={<svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" /></svg>} />
+
           <div className="pt-4 pb-2 px-2">
             <p className="text-[10px] text-gray-600 uppercase font-bold tracking-widest">Growth</p>
           </div>
@@ -128,15 +149,26 @@ const DashboardLayout: React.FC<DashboardLayoutProps> = ({
       </aside>
 
       {/* Main Content */}
-      <main className="flex-1 overflow-auto relative">
+      <main className="flex-1 overflow-auto relative flex flex-col w-full">
          {/* Background Effects */}
          <div className="fixed inset-0 overflow-hidden pointer-events-none z-0">
             <div className="absolute top-[-20%] left-[-10%] w-[600px] h-[600px] bg-indigo-600/10 rounded-full blur-[120px] mix-blend-screen opacity-50"></div>
             <div className="absolute bottom-[-20%] right-[-10%] w-[600px] h-[600px] bg-purple-600/10 rounded-full blur-[120px] mix-blend-screen opacity-50"></div>
             <div className="absolute inset-0 bg-[url('https://grainy-gradients.vercel.app/noise.svg')] opacity-[0.03]"></div>
         </div>
+
+        {/* Mobile Header / Hamburger */}
+        <div className="md:hidden flex items-center p-4 border-b border-white/5 bg-[#030014]/80 backdrop-blur sticky top-0 z-20">
+           <button 
+             onClick={() => setIsMobileMenuOpen(true)}
+             className="p-2 text-gray-400 hover:text-white"
+           >
+             <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+           </button>
+           <span className="ml-3 font-bold text-white tracking-tight">NEXUS LAB</span>
+        </div>
         
-        <div className="relative z-10 min-h-full p-8">
+        <div className="relative z-10 min-h-full p-4 md:p-8 w-full max-w-[100vw] overflow-x-hidden">
            {children}
         </div>
       </main>

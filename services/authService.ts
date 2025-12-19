@@ -11,7 +11,7 @@ const OWNER_EMAIL = "douglas.braga080@gmail.com";
 const mockHash = (str: string) => btoa(str).split('').reverse().join('');
 
 const checkOwnerRule = (user: User): User => {
-  if (user.email === "douglas.braga080@gmail.com") {
+  if (user.email === OWNER_EMAIL) {
     return {
       ...user,
       plan: 'VITALICIO',

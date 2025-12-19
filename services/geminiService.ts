@@ -1,9 +1,11 @@
-
 import { GoogleGenAI } from "@google/genai";
 import { PitchDeck } from "../types";
 
-// Initialize Gemini client
-const ai = new GoogleGenAI({ apiKey: process.env.API_KEY });
+// Função helper para inicializar o cliente Gemini apenas quando necessário.
+// Updated to use process.env.API_KEY strictly as per guidelines
+const getGeminiClient = () => {
+  return new GoogleGenAI({ apiKey: process.env.API_KEY });
+};
 
 export const generateAutofill = async (
   currentFieldLabel: string,
@@ -37,6 +39,8 @@ export const generateAutofill = async (
   `;
 
   try {
+    const ai = getGeminiClient();
+    
     const response = await ai.models.generateContent({
       model: modelId,
       contents: prompt,
@@ -70,6 +74,8 @@ export const generateImprovement = async (
   `;
 
   try {
+    const ai = getGeminiClient();
+
     const response = await ai.models.generateContent({
       model: modelId,
       contents: prompt,
@@ -147,6 +153,8 @@ export const generateFinalPrompt = async (
   `;
 
   try {
+    const ai = getGeminiClient();
+
     const response = await ai.models.generateContent({
       model: modelId,
       contents: prompt,
@@ -183,6 +191,8 @@ export const generateLeadPitch = async (
   `;
 
   try {
+    const ai = getGeminiClient();
+
     const response = await ai.models.generateContent({
       model: modelId,
       contents: prompt,

@@ -104,6 +104,7 @@ const MagicInput: React.FC<MagicInputProps> = ({ step, value, onChange, contextD
             value={value as string}
             onChange={(e) => onChange(e.target.value)}
             placeholder={step.placeholder}
+            aria-label={step.label}
           />
         );
       case 'select':
@@ -113,6 +114,7 @@ const MagicInput: React.FC<MagicInputProps> = ({ step, value, onChange, contextD
                 className={`${baseClasses} appearance-none cursor-pointer`}
                 value={value as string}
                 onChange={(e) => onChange(e.target.value)}
+                aria-label={step.label}
             >
                 <option value="" disabled>Selecione uma opção...</option>
                 {step.options?.map((opt) => (
@@ -126,7 +128,7 @@ const MagicInput: React.FC<MagicInputProps> = ({ step, value, onChange, contextD
         );
       case 'checkbox':
         return (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4" role="group" aria-label={step.label}>
             {step.options?.map((opt) => {
               const isChecked = (value as string[]).includes(opt);
               return (
@@ -146,6 +148,7 @@ const MagicInput: React.FC<MagicInputProps> = ({ step, value, onChange, contextD
                         onChange([...currentList, opt]);
                       }
                     }}
+                    aria-label={opt}
                   />
                   <span className={`text-base ${isChecked ? 'text-white font-medium shadow-black drop-shadow-md' : 'text-gray-400 group-hover:text-gray-200'}`}>{opt}</span>
                 </label>
@@ -161,6 +164,7 @@ const MagicInput: React.FC<MagicInputProps> = ({ step, value, onChange, contextD
             value={value as string}
             onChange={(e) => onChange(e.target.value)}
             placeholder={step.placeholder}
+            aria-label={step.label}
           />
         );
     }
@@ -193,6 +197,7 @@ const MagicInput: React.FC<MagicInputProps> = ({ step, value, onChange, contextD
                  onClick={handleImprove}
                  disabled={improving || loading}
                  className={`flex items-center gap-2 px-5 py-3 text-sm font-bold uppercase tracking-wider rounded-lg border transition-all disabled:opacity-50 ${canImprove ? 'bg-purple-900/30 text-purple-300 border-purple-500/30 hover:border-purple-400 hover:text-white hover:bg-purple-500/20' : 'bg-gray-800 text-gray-500 border-gray-700 hover:bg-gray-700'}`}
+                 aria-busy={improving}
                  >
                  {improving ? (
                      <>
@@ -212,7 +217,8 @@ const MagicInput: React.FC<MagicInputProps> = ({ step, value, onChange, contextD
             <button
             onClick={handleAutofill}
             disabled={loading || improving}
-            className="group relative flex items-center gap-3 px-6 py-3 bg-[#0a0a0f] text-indigo-300 text-sm font-bold uppercase tracking-wider rounded-lg border border-indigo-500/30 hover:border-indigo-400 hover:text-white hover:bg-indigo-900/20 transition-all disabled:opacity-50 overflow-hidden"
+            className="group relative flex items-center gap-3 px-6 py-3 bg-[#0a0a0f] text-indigo-300 text-sm font-bold uppercase tracking-wider rounded-lg border border-indigo-500/30 hover:border-indigo-400 hover:text-white hover:bg-indigo-900/20 transition-all disabled:opacity-50 overflow-hidden min-w-[200px] justify-center"
+            aria-busy={loading}
             >
              <div className="absolute inset-0 bg-indigo-500/10 translate-y-full group-hover:translate-y-0 transition-transform duration-300"></div>
             {loading ? (

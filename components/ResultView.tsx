@@ -5,15 +5,19 @@ import { PLANS } from '../constants';
 
 interface ResultViewProps {
   promptText: string;
+  projectName?: string;
   onRestart: () => void;
   currentPlan: PlanTier;
   onUpgrade: () => void;
 }
 
-const ResultView: React.FC<ResultViewProps> = ({ promptText, onRestart, currentPlan, onUpgrade }) => {
+const ResultView: React.FC<ResultViewProps> = ({ promptText, projectName = "NEXUS_PROJECT", onRestart, currentPlan, onUpgrade }) => {
   const [copyState, setCopyState] = useState<'idle' | 'copied_cursor' | 'copied_v0' | 'copied_raw'>('idle');
   
   const canExport = PLANS[currentPlan].canExportMD;
+
+  // Sanitiza nome do arquivo
+  const safeName = projectName.replace(/[^a-z0-9]/gi, '_').toUpperCase();
 
   const handleCopy = (type: 'cursor' | 'v0' | 'raw') => {
     let textToCopy = promptText;
@@ -29,22 +33,43 @@ const ResultView: React.FC<ResultViewProps> = ({ promptText, onRestart, currentP
     setTimeout(() => setCopyState('idle'), 2000);
   };
 
-  const handleDownload = () => {
+  const handleDownload = (format: 'md' | 'csv') => {
     if (!canExport) {
         onUpgrade();
         return;
     }
+
+    let content = promptText;
+    let mimeType = 'text/markdown';
+    let ext = 'md';
+
+    if (format === 'csv') {
+        // Conversão simples de texto para CSV (apenas encapsulando em uma célula para compatibilidade)
+        content = `Project Name,Blueprint Content\n"${projectName}","${promptText.replace(/"/g, '""')}"`;
+        mimeType = 'text/csv';
+        ext = 'csv';
+    }
+
     const element = document.createElement("a");
-    const file = new Blob([promptText], {type: 'text/markdown'});
+    const file = new Blob([content], {type: mimeType});
     element.href = URL.createObjectURL(file);
-    element.download = `NEXUS_SPEC_V2.md`;
+    element.download = `${safeName}_V3.${ext}`;
     document.body.appendChild(element);
     element.click();
+    document.body.removeChild(element);
+  };
+
+  const handlePrintPDF = () => {
+      if (!canExport) {
+          onUpgrade();
+          return;
+      }
+      window.print();
   };
 
   return (
     <div className="max-w-[95%] w-full mx-auto animate-fadeIn flex flex-col h-[90vh] md:h-[85vh]">
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-4 flex-shrink-0">
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-4 gap-4 flex-shrink-0 no-print">
           <div>
             <div className="flex items-center gap-2 mb-2">
                 <div className="relative flex h-3 w-3">
@@ -54,25 +79,33 @@ const ResultView: React.FC<ResultViewProps> = ({ promptText, onRestart, currentP
                 <span className="text-green-400 text-[10px] font-mono font-bold tracking-[0.2em] uppercase">Status: Arquitetura Finalizada</span>
             </div>
             <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-white via-indigo-200 to-indigo-400">
-                Blueprint de Engenharia
+                Blueprint: {projectName}
             </h2>
           </div>
           
-          <button
-            onClick={onRestart}
-            className="group flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-white transition-colors uppercase tracking-widest px-4 py-2 rounded-lg border border-transparent hover:border-white/10 hover:bg-white/5"
+          <div className="flex gap-2">
+            <button
+                onClick={handlePrintPDF}
+                className="group flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-white transition-colors uppercase tracking-widest px-4 py-2 rounded-lg border border-transparent hover:border-white/10 hover:bg-white/5"
             >
-            <svg className="w-4 h-4 group-hover:-rotate-180 transition-transform duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
-            Novo Projeto
+                🖨️ PDF
             </button>
+            <button
+                onClick={onRestart}
+                className="group flex items-center gap-2 text-xs font-bold text-gray-500 hover:text-white transition-colors uppercase tracking-widest px-4 py-2 rounded-lg border border-transparent hover:border-white/10 hover:bg-white/5"
+                >
+                <svg className="w-4 h-4 group-hover:-rotate-180 transition-transform duration-500" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" /></svg>
+                Novo Projeto
+            </button>
+          </div>
       </div>
 
-      <div className="flex-1 relative group flex flex-col min-h-0">
-        <div className="absolute -inset-[1px] bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-xl opacity-20 group-hover:opacity-40 blur-sm transition duration-700"></div>
+      <div className="flex-1 relative group flex flex-col min-h-0 print-content">
+        <div className="absolute -inset-[1px] bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 rounded-xl opacity-20 group-hover:opacity-40 blur-sm transition duration-700 no-print"></div>
         
-        <div className="relative flex-1 bg-[#0a0a0f] rounded-xl border border-white/10 shadow-2xl overflow-hidden flex flex-col">
+        <div className="relative flex-1 bg-[#0a0a0f] rounded-xl border border-white/10 shadow-2xl overflow-hidden flex flex-col print-content">
             
-            <div className="flex items-center justify-between px-4 py-3 bg-[#0f0f16] border-b border-white/5 flex-shrink-0">
+            <div className="flex items-center justify-between px-4 py-3 bg-[#0f0f16] border-b border-white/5 flex-shrink-0 no-print">
                 <div className="flex items-center gap-4">
                     <div className="flex space-x-1.5">
                         <div className="w-3 h-3 rounded-full bg-[#ff5f56] border border-[#e0443e]"></div>
@@ -99,21 +132,31 @@ const ResultView: React.FC<ResultViewProps> = ({ promptText, onRestart, currentP
         </div>
       </div>
 
-      <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4 flex-shrink-0">
+      <div className="mt-6 grid grid-cols-1 md:grid-cols-4 gap-4 flex-shrink-0 no-print">
         
-        <button
-          onClick={handleDownload}
-          className={`flex items-center justify-center gap-2 px-6 py-4 border rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:-translate-y-1 ${canExport ? 'bg-[#0f0f16] border-white/10 hover:border-white/30 text-gray-300 hover:text-white' : 'bg-gray-900 border-gray-800 text-gray-600 hover:text-gray-400'}`}
-        >
-          {canExport ? (
-             <>
-                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" /></svg>
-                Baixar .MD
-             </>
-          ) : (
-             <>🔒 Baixar (Pro)</>
-          )}
-        </button>
+        {/* DOWNLOAD BUTTONS */}
+        <div className="flex flex-col gap-2">
+            <button
+            onClick={() => handleDownload('md')}
+            className={`flex items-center justify-center gap-2 px-6 py-2 border rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:-translate-y-1 ${canExport ? 'bg-[#0f0f16] border-white/10 hover:border-white/30 text-gray-300 hover:text-white' : 'bg-gray-900 border-gray-800 text-gray-600 hover:text-gray-400'}`}
+            >
+            {canExport ? (
+                <>⬇ Baixar .MD</>
+            ) : (
+                <>🔒 Baixar (Pro)</>
+            )}
+            </button>
+            <button
+            onClick={() => handleDownload('csv')}
+            className={`flex items-center justify-center gap-2 px-6 py-2 border rounded-xl text-xs font-bold uppercase tracking-wider transition-all hover:-translate-y-1 ${canExport ? 'bg-[#0f0f16] border-white/10 hover:border-white/30 text-gray-300 hover:text-white' : 'bg-gray-900 border-gray-800 text-gray-600 hover:text-gray-400'}`}
+            >
+            {canExport ? (
+                <>📊 Baixar .CSV</>
+            ) : (
+                <>🔒 CSV (Pro)</>
+            )}
+            </button>
+        </div>
 
         <button
           onClick={() => handleCopy('raw')}

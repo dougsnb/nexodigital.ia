@@ -16,23 +16,23 @@ const PricingModal: React.FC<PricingModalProps> = ({ currentPlan, onSelectPlan, 
   };
 
   return (
-    <div className="fixed top-0 right-0 bottom-0 left-64 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-[100] flex items-center justify-center p-4">
       {/* Backdrop */}
-      <div className="absolute inset-0 bg-black/80 backdrop-blur-md" onClick={onClose}></div>
+      <div className="absolute inset-0 bg-black/90 backdrop-blur-md" onClick={onClose}></div>
 
       {/* Modal Content */}
-      <div className="relative z-10 w-full max-w-5xl bg-[#0a0a0f] border border-white/10 rounded-3xl overflow-hidden shadow-2xl animate-fadeIn">
+      <div className="relative z-10 w-full max-w-5xl bg-[#0a0a0f] border border-white/10 rounded-3xl overflow-hidden shadow-2xl animate-fadeIn max-h-[90vh] overflow-y-auto custom-scrollbar">
         
         {/* Header */}
         <div className="text-center pt-10 pb-6 px-4">
-            <h2 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-white to-purple-300 mb-2">
+            <h2 className="text-3xl md:text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-indigo-300 via-white to-purple-300 mb-2">
                 Escolha seu Nível de Acesso
             </h2>
-            <p className="text-gray-400">Desbloqueie o poder total da Inteligência Artificial do Nexus Lab.</p>
+            <p className="text-gray-400 text-sm md:text-base">Desbloqueie o poder total da Inteligência Artificial do Nexus Lab.</p>
         </div>
 
         {/* Pricing Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-6 md:p-8">
             
             {/* FREE PLAN */}
             <div className={`relative p-6 rounded-2xl border transition-all ${currentPlan === 'FREE' ? 'border-gray-500 bg-white/5' : 'border-white/5 bg-[#0f0f16] hover:border-gray-600'}`}>
@@ -118,7 +118,7 @@ const PricingModal: React.FC<PricingModalProps> = ({ currentPlan, onSelectPlan, 
 
         </div>
 
-        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-white p-2">✕</button>
+        <button onClick={onClose} className="absolute top-4 right-4 text-gray-500 hover:text-white p-2 z-20">✕</button>
       </div>
     </div>
   );

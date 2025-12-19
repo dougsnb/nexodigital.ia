@@ -1,7 +1,8 @@
 
 import { StepDefinition, PlanTier, PlanFeatures } from './types';
 
-export const SERPER_API_KEY = '2cbd4dbe83fe6070dfeca65d834db132743b40a6';
+// OBRIGATÓRIO: Uso de process.env.
+export const SERPER_API_KEY = process.env.VITE_SERPER_API_KEY || '2cbd4dbe83fe6070dfeca65d834db132743b40a6';
 export const CAKTO_CHECKOUT_URL = 'https://checkout.cakto.com.br/pay';
 export const OWNER_ID = 'superuser_admin';
 
@@ -11,6 +12,7 @@ export const APP_MODES = {
   SAAS: 'SAAS',
   RESULT: 'RESULT',
   LEADS: 'LEADS',
+  PROJECTS: 'PROJECTS',
 } as const;
 
 // --- CONFIGURAÇÃO DE PLANOS ---
